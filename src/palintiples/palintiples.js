@@ -1,7 +1,7 @@
 // palintiples.js — JavaScript port of palintiples.py (find_atoms).
 //
-// This is the exact algorithm from src/palintiples/palintiples.js's
-// Python original, ported line-for-line: same state graph, same
+// This is the exact algorithm from src/palintiples/palintiples.py,
+// the Python original, ported line-for-line: same state graph, same
 // odd-pivot handling, same DFS. It is also the code that runs the
 // Palintiple Calculator browser app, so the app and the repo agree.
 //

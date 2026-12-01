@@ -1,0 +1,20 @@
+{
+  "max_base": 200,
+  "store_cap_per_pair": 10000,
+  "count_abort": 500000,
+  "pairs_with_atoms": 4448,
+  "total_atoms_counted": 7681040,
+  "total_atoms_stored": 389015,
+  "truncated_pairs": 29,
+  "largest_pair": {
+    "base": 108,
+    "mult": 83,
+    "atom_count": 500000,
+    "count_exact": 0,
+    "longest": 781,
+    "avg_length": 498.621462,
+    "stored": 10000,
+    "truncated": 1
+  },
+  "seconds": 320.152
+}
