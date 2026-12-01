@@ -422,10 +422,17 @@ In particular:
   its path — is asserted by the design, not proved here.
 - The claim in (3) — that continuing past an odd pivot can never
   produce a longer palintiple containing the recorded odd atom as
-  a subsequence — is argued from the centre being different, but
-  that argument has not been checked against every way a
-  subsequence deletion could pick out the pivot digit `c` if the
-  same digit value occurs elsewhere in the longer number.
+  a subsequence — is **false**. It fails on the very first
+  counterexample: base 11, k=7 returns `(1, 1, 9, 1, 8)`, which
+  contains the palintiple `(1, 1, 8)` as a subsequence, so
+  `(1, 1, 9, 1, 8)` is a molecule, not an atom. A full audit of
+  the atoms database (bases to 200, 2026-12-01) found that only
+  lengths 2, 3, 4 and 6 pass the subsequence test cleanly in the
+  range checked; length 5 fails 48.8% of the time, length 9
+  74.2%, and even lengths 8 and 10 fail (36.2% and 28.0%). The
+  database is being rebuilt with a subsequence filter, and the
+  counts in §8 that come from `find_atoms` are counts of its
+  output, not of true atoms.
 - The graph construction itself (`adj`, `live_states`,
   `odd_pivots`) has not been independently re-derived from the
   equations — only its *output* has been checked against brute
