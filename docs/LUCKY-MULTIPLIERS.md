@@ -32,6 +32,160 @@ claim does NOT survive on true atoms.
 TODO: re-run the graph-predictor hunt (fwdBranch etc.) against
 these true counts, and check the (202,22)/(202,43) coincidence.
 
+## RE-RUN (2026-12-02) — graph hunt on TRUE counts, bases 2–300
+
+Done. The generator script was lost in a VM restart, so it was
+rewritten from the method in this doc as
+`scripts/graph_stats.js` (same transitions as
+`src/palintiples/palintiples.js`, same live/forward/SCC features).
+Validated first: it reproduces the original
+`~/workspace/lucky-graph-stats.jsonl` **exactly on all 19,701
+rows** (bases 2–200), then extended to bases 201–300 (24,850
+more pairs, ~15 min wall-clock in 4 parallel chunks). Full
+feature set: `~/workspace/lucky-graph-stats-2-300.jsonl`
+(44,551 pairs). Scoring script: `scripts/analyze_lucky.py`.
+
+### The old rule survives on recall, collapses on precision
+
+Lucky = ≥ 1,000 **true** atoms (10 pairs). The old two-regime
+rule, **fwdBranch ≥ 30 OR fwdAvgOut ≥ 3**:
+
+- flagged 534 pairs (1.20% of all pairs), **TP 10, FP 524,
+  FN 0 → precision 0.019, recall 1.000**. It still catches
+  every true lucky pair — including the two dense-small ones,
+  (202,22) and (202,43) (fwdBranch 22, fwdAvgOut 4.05), which
+  only the OR's second arm catches, exactly as in the old
+  hunt. But precision fell from 0.227 (unfiltered) to 0.019:
+  there are simply far fewer lucky pairs to find, and the
+  rule flags 524 others.
+- **fwdBranch ≥ 30 alone: recall 0.800** — it misses exactly
+  the two (202,·) pairs, the same failure mode as the old
+  hunt's dense trio.
+- At the looser ≥ 100 threshold (51 pairs): old rule recall
+  0.941, precision 0.090; it misses (186,65) [229 atoms,
+  fwdBranch 26], (192,29) [104, fwdBranch 25] and (277,183)
+  [300, fwdBranch 11 — a genuine miss, not near-threshold].
+- Correlation of fwdBranch with log₁₀(true count) over the
+  9,059 pairs with atoms: **r = 0.430** (was 0.747 on
+  unfiltered counts). Branching predicts *molecule* counts
+  far better than true-atom counts.
+
+### No better graph-only rule was found
+
+Grid search over single-feature thresholds and fwdBranch OR
+fwdAvgOut combinations (lucky ≥ 1,000):
+
+- Best by F1: fwdBranch ≥ 73 (flagged 101, precision 0.050,
+  recall 0.500, F1 0.090) — buys precision by giving up half
+  the lucky pairs.
+- Best precision at recall 1.000: fwdBranch ≥ 22 (flagged
+  415, precision 0.024) — only a marginal improvement over
+  the old rule's 534 flagged.
+- Best OR rule by F1: fwdBranch ≥ 60 OR fwdAvgOut ≥ 4.0
+  (flagged 252, precision 0.032, recall 0.800).
+- Honest summary: nothing does dramatically better than the
+  old rule. The old rule remains the best *screen* (enumerate
+  1.2% of pairs, catch all 10 lucky ones), but on true counts
+  it is a screen for "has a branching forward graph", not for
+  "has ≥ 1,000 atoms": of the 534 flagged pairs, 357 have
+  just 1–9 true atoms, 111 have 10–49, 18 have 50–99, 38
+  have 100–999, and 10 have ≥ 1,000. (Notably, **zero**
+  flagged pairs have no atoms at all — the rule never fires
+  on an atomless pair.)
+
+### Arithmetic patterns: unchanged on the 10 true lucky pairs
+
+All 10 pass the old exclusion set with **0 exceptions**: k ∤ b,
+k ∤ b−1, (k−1) ∤ b, (k+1) ∤ b, gcd(b,k) ∈ {1,2}, k² > b.
+gcd(b, k²−1) > 1 holds for 8 of 10 — (202,22) and (281,58)
+are the exceptions, the same ~80% rate as the old hunt.
+Baseline: 61.5% of all 9,059 true-atom pairs pass the whole
+exclusion set, so these patterns remain necessary-but-weak.
+
+### (202,22) / (202,43): a SYMMETRY, not a coincidence
+
+Settled. The two pairs have **identical length histograms**
+(every length 3–37, same count at each length), zero atom
+overlap, and their forward-reachable state graphs are
+**isomorphic as directed graphs** (verified by backtracking
+search, preserving diagonal and odd-pivot classes): both have
+fwdLive 22, fwdEdges 89, fwdBranch 22, fwdAvgOut 4.05,
+fwdMaxOut 5, and the same out-degree multiset
+[2,2,2,2,4×9,5×9]. Atoms are simple paths in the forward
+graph, so isomorphic graphs give identical atom counts by
+length. The isomorphism is on the bare graph (the digit
+labels differ — e.g. (2,19,46) vs (1,19,47)). Note the
+k=43 forward states are all even-coordinate pairs, and
+43 = 2·22 − 1. The deeper algebraic reason for the
+isomorphism is still open — worth a look, since it may be a
+family of such twin pairs, not a one-off.
+
+### TWIN-PAIR CHECK (2026-12-02) — it IS a family, and twins are everywhere
+
+Done, with `scripts/twin_check.py` (reproduces the features file
+exactly on 16/16 sampled pairs; the isomorphism test was validated
+on the (202,22)/(202,43) pair and spot-verified edge-by-edge on
+three other pairs).
+
+**The doubling map is the algebraic reason.** For same-base pairs
+with k2 = 2·k1 − 1, the map (rp, r) ↦ (2·rp mod k2, 2·r mod k2) is
+a class-preserving isomorphism of the forward graphs for **142
+pairs** (of 378 size-matched candidates among 1,864 same-base
+(k, 2k−1) pairs both with atoms). The big ones are (202,22)~(202,43)
+(8,750 atoms each) and (298,40)~(298,79) (570 each); a third at
+count ≥ 10 is (290,52)~(290,103) (10 each). The rest are small
+(121 with 1 atom, 16 with 2, 2 with 3) — same mechanism, tiny
+graphs. Doubling chains occur: base 240 has k = 2, 3, 5, 9 (and
+15, 29) all mutually isomorphic, so k ↦ 2k−1 can be iterated.
+Full list: `docs/doubling-twins.json`. A general proof that the
+doubling map is an isomorphism whenever the forward graphs have
+the same size is still open — 236 of the 378 size-matched pairs
+fail it, so size equality is not sufficient.
+
+**Systematic check: every candidate group is one isomorphism
+class.** Grouping all 9,059 pairs by (true-atom count, length
+histogram, forward-graph signature) with count ≥ 5 gives 32
+groups covering 177 pairs, and every group collapses to a
+single isomorphism class (backtracking, start fixed, diagonal
+and odd-pivot classes preserved). Headline groups: a 4-way class
+(259,16), (271,25), (298,40), (298,79) — 570 atoms each, across
+three bases and four multipliers; (76,27)~(153,32), 68 atoms;
+(82,16)~(283,16), 26 atoms — same k, different bases, and
+different b mod (k²−1) (82 vs 28), so the cross-base residue
+trick does NOT explain that one; (137,14)~(158,14), 14 atoms.
+The largest group is 28 pairs sharing one 9-state graph with
+10 atoms each. Full list: `docs/twin-groups.txt`. Four pairs
+were compared on invariants only (fwdLive 44–134, too big for
+the backtracker): (268,18)~(276,18), (194,52)~(209,52),
+(120,17)~(168,17), (233,32)~(281,32).
+
+**Honest caveat: isomorphism does not force identical filtered
+counts.** (83,9) and (59,25) have genuinely isomorphic forward
+graphs (verified edge-by-edge) and identical unfiltered counts
+(50 each, longest 13), but 10 vs 9 true atoms — the subsequence
+filter bites differently because the digit labels differ. So
+the twin groups are twins by measurement (identical filtered
+histograms read from the database) plus structure, and why the
+filter bites identically inside a group is a new open question.
+The 32 groups above were screened on filtered counts, so the
+caveat does not touch them — but no twin claim should rest on
+the graph alone.
+
+### What this means (revised)
+
+- The graph screen still solves the *enumeration* problem in
+  the weak sense: enumerate the flagged 1.2% of pairs and you
+  catch all 10 lucky pairs. But the payoff is far smaller
+  than on unfiltered counts, because true lucky pairs are
+  rare (10 in 9,059) and the screen's precision is 0.019.
+- The graph-build problem is unchanged and still the
+  bottleneck (O(k³) per pair, Σ ≈ b⁴ per base). The next
+  step remains computing fwdBranch without iterating all
+  (rp, r, rNext) triples.
+- Open: a general proof of the doubling isomorphism, and why the
+  subsequence filter bites identically inside a twin group (see the
+  (83,9)/(59,25) counterexample in the twin-pair check above).
+
 ---
 
 Ground truth: `palintiples-project/db/build/pair_stats.jsonl` (4,448 pairs with atoms,
