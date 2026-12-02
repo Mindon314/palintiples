@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Query the atoms database — works with or without the big SQLite file.
 
-The full SQLite database (db/atoms.db, ~1.7 GB for bases to 200) is NOT
-in the GitHub repo: it is too large for GitHub and is rebuilt from the
-scripts instead (see README in this file's docstring below). But most
+The full SQLite database (db/atoms.db, 104 MB for the filtered
+bases-to-300 build) is NOT in the GitHub repo: it is rebuilt from
+the scripts instead (see README in this file's docstring below). But most
 questions do not need it: pair statistics for every (base, mult) pair
 live in the small db/build/pair_stats.jsonl (478 KB, in the repo).
 
@@ -17,8 +17,9 @@ Usage:
   python3 scripts/query_atoms.py atoms --base 10 --mult 4
       # the actual atoms — needs db/atoms.db (see below)
 
-Rebuilding the full database (about 7 minutes for bases to 200):
-  node scripts/build_atoms_db.js 200 db/build
+Rebuilding the full database (about 2 hours for the filtered
+bases-to-300 build; most of that is enumerating the lucky pairs):
+  node scripts/build_atoms_db.js 300 db/build
   python3 scripts/load_atoms_db.py db/build db/atoms.db
 Then the `atoms` command above works, and you can also query the
 database directly with sqlite3, e.g.:
@@ -27,13 +28,16 @@ database directly with sqlite3, e.g.:
   sqlite3 db/atoms.db "SELECT digits FROM atoms
                         WHERE base=122 AND mult=36;"
 
-CAVEAT (2026-12-01): `find_atoms` is NOT subsequence-minimal for odd
-lengths — e.g. it returns (1,1,9,1,8) for base 11, k=7, although that
-contains the palintiple (1,1,8) as a subsequence, so it is a molecule,
-not an atom. About 49% of stored 5-digit "atoms" and 74% of 9-digit
-ones fail the subsequence test. Counts in pair_stats therefore
-overcount true atoms at odd lengths; even lengths are clean in the
-data to base 200. See README §7.3 and docs/LUCKY-MULTIPLIERS.md.
+CAVEAT (2026-12-01, superseded by the filtered rebuild): the
+original `pair_stats` (bases to 200, unfiltered `find_atoms`
+output) overcounted true atoms — see README §7.3. The database
+has since been REBUILT with a subsequence filter to base 300
+(`scripts/build_atoms_db.js`, filtered version): 9,059 pairs,
+71,498 TRUE atoms stored, all stored, 0 truncated, 40 pairs with
+lower-bound counts (enumeration aborted at 500,000). The rebuilt
+`db/atoms.db` is only 104 MB. Counts in the current pair_stats
+ARE true-atom counts. (The unfiltered build is kept locally at
+db/build-unfiltered-200/ for comparison.)
 """
 import argparse, json, sys
 from pathlib import Path

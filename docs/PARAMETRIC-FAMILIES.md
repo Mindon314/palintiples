@@ -14,7 +14,26 @@
   Rick's definition, NOT just membership in find_atoms output
   (see the caveat below).
 
-## CONFIRMED — the (1, 0, d, k) master family
+## CONFIRMED — Rick's 2-digit family (added 2026-12-01)
+
+Integers p > 1, q > 2. Let
+
+    B = p·q − 1,     k = q − 1.
+
+Then the 2-digit tuple
+
+    (p − 1,  p·k − 1)  =  (p − 1, p(q−1) − 1)
+
+is an atom. Verified by Muse for p = 2..20, q = 3..20 (342/342 pass):
+every one is a palintiple and in `find_atoms` output. Examples:
+p=3,q=3 gives base 8, k=2, atom (2,5); p=5,q=4 gives base 19, k=3,
+atom (4,14). ("pm−1" in Rick's note means p times the multiplier,
+minus 1.) Atom-ness is automatic: a 2-digit palintiple has no
+proper subsequence of length ≥ 2, and a 1-digit subsequence cannot
+be a palintiple (its reverse is itself, and k ≥ 2), so there is
+nothing for it to reduce to — no subsequence test is needed.
+This is the simplest parametric family of all, and it accounts
+for many of the 2-digit atoms in the database.
 
 Let d ≥ 1 be an integer and (B, k) satisfy
 
@@ -82,11 +101,16 @@ the latter contains the former as a subsequence. This is exactly
 the unproved claim (3) in README §7.3 (continuing past an odd
 pivot): the pivot digit can reappear elsewhere in the longer
 number, so the longer palintiple contains the recorded odd atom.
-Even lengths pass 100% in the data; odd lengths fail at high
-rates. Consequence: the database's atom counts overcount true
-(subsequence) atoms, and any family claim must be verified with
-the independent subsequence test, as done above — membership in
-find_atoms output alone is not enough.
+Even lengths do NOT pass cleanly: lengths 8 and 10 fail at 36.2%
+and 28.0% in the same data. Only lengths 2, 3, 4 and 6 pass cleanly
+in the range checked. Consequence: the database's atom counts
+overcount true (subsequence) atoms at most lengths, and any family
+claim must be verified with the independent subsequence test, as
+done above — membership in find_atoms output alone is not enough.
+(2026-12-01 update: the database has since been rebuilt with a
+subsequence filter to base 300 — see `scripts/build_atoms_db.js`
+and the addendum at the top of `docs/LUCKY-MULTIPLIERS.md` — so
+the counts in the rebuilt `pair_stats.jsonl` ARE true-atom counts.)
 
 ## No other recurring template found
 - The 652 non-family 6-digit atoms show no recurring digit

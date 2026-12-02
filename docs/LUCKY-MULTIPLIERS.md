@@ -1,5 +1,39 @@
 # Lucky palintiple multipliers — investigation (bases 2–200)
 
+## ADDENDUM (2026-12-01) — true-atom counts from the filtered rebuild to base 300
+
+Everything below was trained on UNFILTERED `find_atoms` counts, and
+its headline numbers are wrong on true atoms: the 48 "lucky" pairs
+collapse, and the graph predictor below must be re-run on true
+counts before it is trusted. The filtered rebuild
+(`scripts/build_atoms_db.js`, subsequence filter, bases 2–300)
+gives 9,059 pairs, **71,498 true atoms** (all stored, 0 truncated;
+40 pairs are lower bounds from the 500,000 enumeration abort).
+The rebuilt `db/atoms.db` is 104 MB (was 1.7 GB unfiltered).
+
+True-atom "lucky" pairs (≥ 1,000 true atoms) — only **10**, none
+below base 135:
+
+    202 22 8750 · 202 43 8750 · 214 25 3748 · 276 118 3087 LB ·
+    280 131 2834 · 273 100 1628 · 298 147 1565 LB · 281 58 1335 ·
+    278 81 1169 · 135 74 1108 LB
+
+Old headline pairs on true atoms: (107,25) 35,389 → **557**;
+(74,23) 14,049 → **82**; (108,83) ≥500,000 → **36**; (122,36)
+19 → **10**. Largest true-atom pair overall is (202,22) with
+8,750 — and (202,43) has the *identical* count, longest (37)
+and average length (26.9), which is itself a curiosity worth
+checking (same atom count by coincidence, or a symmetry?).
+Bases 201–300 contribute 54,690 of the 71,498 true atoms; bases
+2–73 contribute just 1,224. Longest true atom: 1,395 digits,
+(276,118). The "one lucky pair outweighs all earlier bases"
+claim does NOT survive on true atoms.
+
+TODO: re-run the graph-predictor hunt (fwdBranch etc.) against
+these true counts, and check the (202,22)/(202,43) coincidence.
+
+---
+
 Ground truth: `palintiples-project/db/build/pair_stats.jsonl` (4,448 pairs with atoms,
 bases 2–200; 12 pairs aborted at 500,000 atoms, so their counts are lower bounds).
 Graph statistics computed for **all 19,701 (base, k) pairs** by rebuilding the state
