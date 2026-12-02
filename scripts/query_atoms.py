@@ -16,6 +16,20 @@ Usage:
       # all pairs with >= 1000 atoms ("lucky" pairs)
   python3 scripts/query_atoms.py atoms --base 10 --mult 4
       # the actual atoms — needs db/atoms.db (see below)
+  python3 scripts/query_atoms.py slice --length 5 --limit 100
+      # the first 100 five-digit atoms (ordered by base, then k)
+  python3 scripts/query_atoms.py slice --mult 4 --base-min 3 --base-max 100
+      # all atoms with k=4 in bases 3..100 (any length)
+  python3 scripts/query_atoms.py slice --length 5 --base-divisible-by 5 --limit 50
+      # five-digit atoms in bases divisible by 5
+  python3 scripts/query_atoms.py slice --length 5 --count
+      # just how many five-digit atoms there are
+
+The `slice` command is a thin wrapper over SQL: any slice it
+cannot express can be asked directly with sqlite3, e.g.:
+  sqlite3 db/atoms.db "SELECT base, mult, digits FROM atoms
+                        WHERE mult=4 AND base BETWEEN 3 AND 100
+                        ORDER BY base, digits LIMIT 20;"
 
 Rebuilding the full database (about 2 hours for the filtered
 bases-to-300 build; most of that is enumerating the lucky pairs):
@@ -78,6 +92,45 @@ def cmd_stats(args):
                   f"longest={s['longest']:>4} avg={s['avg_length']:.1f}")
 
 
+def cmd_slice(args):
+    import sqlite3
+    if not DB.exists():
+        sys.exit(f"full database not found: {DB}\nRebuild it with:\n"
+                 "  node scripts/build_atoms_db.js 300 db/build\n"
+                 "  python3 scripts/load_atoms_db.py db/build db/atoms.db")
+    conds, params = [], []
+    if args.length is not None:
+        conds.append("length=?"); params.append(args.length)
+    if args.mult is not None:
+        conds.append("mult=?"); params.append(args.mult)
+    if args.base_min is not None:
+        conds.append("base>=?"); params.append(args.base_min)
+    if args.base_max is not None:
+        conds.append("base<=?"); params.append(args.base_max)
+    if args.base_divisible_by is not None:
+        conds.append("base % ? = 0"); params.append(args.base_divisible_by)
+    if args.base is not None:
+        conds.append("base=?"); params.append(args.base)
+    where = ("WHERE " + " AND ".join(conds)) if conds else ""
+    con = sqlite3.connect(DB)
+    if args.count:
+        n = con.execute(f"SELECT COUNT(*) FROM atoms {where}", params).fetchone()[0]
+        print(f"{n} atoms match")
+        return
+    order = {"base": "ORDER BY base, mult, length, digits",
+             "length": "ORDER BY length, base, mult, digits"}[args.order]
+    q = (f"SELECT base, mult, digits FROM atoms {where} {order} "
+         f"LIMIT ?")
+    rows = con.execute(q, params + [args.limit]).fetchall()
+    out = open(args.out, "w") if args.out else sys.stdout
+    print(f"{len(rows)} atoms (limit {args.limit})", file=out)
+    for b, k, d in rows:
+        print(f"  base={b:>3} k={k:>3}  ({d})", file=out)
+    if args.out:
+        out.close()
+        print(f"wrote {len(rows)} atoms to {args.out}")
+
+
 def cmd_atoms(args):
     import sqlite3
     if not DB.exists():
@@ -105,6 +158,19 @@ def main():
     a.add_argument("--mult", type=int, required=True)
     a.add_argument("--limit", type=int, default=20)
     a.set_defaults(fn=cmd_atoms)
+    sl = sub.add_parser("slice", help="atoms by any combination of filters (needs db/atoms.db)")
+    sl.add_argument("--length", type=int, help="digit length")
+    sl.add_argument("--mult", type=int, help="multiplier k")
+    sl.add_argument("--base", type=int, help="one base")
+    sl.add_argument("--base-min", type=int, help="lowest base")
+    sl.add_argument("--base-max", type=int, help="highest base")
+    sl.add_argument("--base-divisible-by", type=int, help="only bases divisible by this")
+    sl.add_argument("--limit", type=int, default=100)
+    sl.add_argument("--count", action="store_true", help="print only the count")
+    sl.add_argument("--order", choices=["base", "length"], default="base",
+                    help="sort by (base, k, length) or (length, base, k)")
+    sl.add_argument("--out", help="write the list to this file instead of stdout")
+    sl.set_defaults(fn=cmd_slice)
     args = p.parse_args()
     args.fn(args)
 

@@ -78,6 +78,97 @@ is not yet written down — that is the remaining step for a paper.
   (329,281). In the database, 215 of 4448 (B,k) pairs satisfy the
   condition for some integer d.
 
+## LINEARITY — scalar multiples and sums (Rick, 2026-12-01)
+
+Atoms form a "linear space", in a way. The palintiple equation
+is linear in the digits: if two digit-tuples of the same length
+in the same (B, k) satisfy reverse(n) = k·n, then so does any
+digit-wise combination of them — *provided no digit overflows*
+(i.e. every resulting digit stays < B, and the first and last
+stay non-zero). So an atom can be multiplied by a constant, and
+two atoms added together, to give another palintiple — except
+that the digits will usually overflow and ruin it.
+
+Examples (verified against `find_atoms`):
+
+- Base 11, k=3: `find_atoms` gives exactly [(1,4), (2,8)].
+  Here (2,8) is the root: it is the p=3,q=4 case of Rick's
+  2-digit family. (1,4) is a *consequence* of (2,8) by
+  linearity — not by multiplication, but by *division*: (2,8)/2.
+  (The ray runs both ways: a family atom generates its
+  multiples upward until overflow, and its divisors downward.)
+  Tripling (2,8) would give (6,24), which overflows base 11,
+  so the ray stops there.
+- Base 19, k=4: `find_atoms` gives exactly [(1,5), (2,10),
+  (3,15)]. (3,15) is the p=4,q=5 case of Rick's 2-digit family;
+  since it has the common factor 3, linearity immediately gives
+  the other two, by division.
+
+For 2-digit atoms this is airtight: a 2-digit palintiple is
+automatically an atom, so every non-overflowing scalar multiple
+of a 2-digit atom is an atom too. And it is *common* for
+2-digit atoms, not rare: in the filtered database (bases to
+300), 1,018 of the 2,507 two-digit atoms (41%) are scalar
+multiples of a smaller 2-digit atom in the same pair, across
+463 pairs — e.g. (17,5): (2,14) = 2×(1,7); (29,5): (4,24) =
+4×(1,6). So when a 2-digit family produces one atom with a
+common factor, the whole "ray" of multiples comes free, up to
+the overflow limit — which is why the 2-digit family so often
+shows up as a little cluster rather than a single atom.
+
+In fact the 2-digit case is completely solved (2026-12-01):
+for a 2-digit atom (a,b) the palintiple equation is
+b(B−k) = a(kB−1), so the ratio b/a is *fixed* by (B,k) —
+b/a = (kB−1)/(B−k). Every pair's 2-digit atoms lie on
+exactly one ray, with primitive direction (B−k, kB−1)
+reduced (verified: 0 exceptions in all 1,489 pairs with
+2-digit atoms). The 2-digit family is one way a ray gets a
+named member; a ray with no family atom in it (e.g. (13,5):
+just (1,8)) is still fully explained by that ratio equation
+— whether to call those atoms "tame" is a definitional
+question, but there is nothing accidental about them.
+
+For longer atoms the same digit-wise scaling preserves the
+palintiple equation, but atom-ness is NOT automatic: a scaled
+atom could contain a shorter palintiple subsequence that does
+not scale back down to integers, so each scaled longer atom
+needs its own subsequence check. That is presumably why this
+was never noticed before — with longer atoms the overflow
+almost always kills it first.
+
+## TAME vs ROGUE — how much do the known families explain? (2026-12-01)
+
+Rick's proposal: classify every atom as belonging to a "tame"
+family (works for an obvious algebraic reason) or "rogue" (rare,
+unique, works just by random accident). If the scheme worked
+well, the rogues would be the most interesting atoms of all.
+
+Baseline measurement on the filtered database (71,498 true
+atoms, bases to 300), counting each atom once against the
+families known so far. A ray counts as tame only if it hangs
+off a family atom — the family atom is the root, and its
+multiples *and* divisors are its consequences (see LINEARITY
+above: (2,8) is the root in base 11, (1,4) its division
+consequence; a multiple of a rogue atom is still rogue):
+
+- family atoms (master, 1089, 2-digit): 2,404 (3.4%)
+- ray consequences of a family atom: 756 (1.1%)
+- **tame (union): 3,160 atoms (4.4%)**
+- **rogue (in none of them): 68,338 atoms (95.6%)**
+
+So with the families known today, the overwhelming majority
+are rogue — including nearly all the long atoms (31,197 rogues
+have length ≥ 38) and most short ones too: e.g. (11,7,(1,1,8))
+belongs to no family and generates no ray. The tame families
+cluster at short lengths (master ≤ 6, 1089 = 4, 2-digit = 2).
+
+Two readings, still open: either most atoms really are rogue,
+and the tame families are the exception (1089 very unusual);
+or there are more tame families still to find, and the rogue
+share will shrink as they are found. The long atoms in the
+lucky pairs are the test case — if a tame explanation exists
+for them, it has not been found yet.
+
 ## SHADOW, not a new family — lengths 8 and 9 in the same tower
 At the same (B,k), the database also lists length-8 and length-9
 atoms, e.g. (21,13): (1,1,1,15,14,1,14,13) and
